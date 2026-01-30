@@ -1,0 +1,23 @@
+export interface Folder {
+  id: string;
+  user_id: string;
+  parent_id: string | null;
+  name: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreateFolderData {
+  name: string;
+  parent_id?: string | null;
+}
+
+export interface FolderError {
+  message: string;
+  code?: string;
+}
+
+export interface CreateFolderResponse {
+  folder: Folder | null;
+  error: FolderError | null;
+}
