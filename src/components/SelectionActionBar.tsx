@@ -1,13 +1,15 @@
-import { Trash2, Edit2, X, Share2 } from 'lucide-react';
+import { Trash2, Edit2, X, Share2, FolderInput } from 'lucide-react';
 
 interface SelectionActionBarProps {
   selectionCount: number;
   onDelete: () => void;
   onRename: () => void;
   onShare: () => void;
+  onMove: () => void;
   onClearSelection: () => void;
   canRename: boolean;
   canShare: boolean;
+  canMove: boolean;
 }
 
 export function SelectionActionBar({
@@ -15,9 +17,11 @@ export function SelectionActionBar({
   onDelete,
   onRename,
   onShare,
+  onMove,
   onClearSelection,
   canRename,
   canShare,
+  canMove,
 }: SelectionActionBarProps) {
   if (selectionCount === 0) return null;
 
@@ -75,6 +79,27 @@ export function SelectionActionBar({
           >
             <Share2 className="w-4 h-4" />
             <span className="hidden sm:inline">Поделиться</span>
+          </button>
+        )}
+
+        {canMove && (
+          <button
+            onClick={onMove}
+            className="flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all hover:scale-105 active:scale-95"
+            style={{
+              backgroundColor: 'var(--accent)',
+              color: '#FFFFFF',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = 'var(--accent-hover)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = 'var(--accent)';
+            }}
+            title="Переместить"
+          >
+            <FolderInput className="w-4 h-4" />
+            <span className="hidden sm:inline">Переместить</span>
           </button>
         )}
 

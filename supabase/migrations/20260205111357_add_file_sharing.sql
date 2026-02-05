@@ -40,52 +40,6 @@ CREATE INDEX IF NOT EXISTS idx_shared_links_token ON shared_links(share_token);
 CREATE INDEX IF NOT EXISTS idx_shared_links_file_id ON shared_links(file_id);
 CREATE INDEX IF NOT EXISTS idx_shared_links_user_id ON shared_links(user_id);
 
--- Enable RLS
-ALTER TABLE shared_links ENABLE ROW LEVEL SECURITY;
-
--- Policy: Users can create share links for their own files
-CREATE POLICY "Users can create share links for own files"
-  ON shared_links
-  FOR INSERT
-  TO authenticated
-  WITH CHECK (
-    user_id = auth.uid() AND
-    EXISTS (
-      SELECT 1 FROM files
-      WHERE files.id = file_id
-      AND files.user_id = auth.uid()
-    )
-  );
-
--- Policy: Users can view their own share links
-CREATE POLICY "Users can view own share links"
-  ON shared_links
-  FOR SELECT
-  TO authenticated
-  USING (user_id = auth.uid());
-
--- Policy: Users can update their own share links
-CREATE POLICY "Users can update own share links"
-  ON shared_links
-  FOR UPDATE
-  TO authenticated
-  USING (user_id = auth.uid())
-  WITH CHECK (user_id = auth.uid());
-
--- Policy: Users can delete their own share links
-CREATE POLICY "Users can delete own share links"
-  ON shared_links
-  FOR DELETE
-  TO authenticated
-  USING (user_id = auth.uid());
-
--- Policy: Public can view active share links (for validation)
-CREATE POLICY "Public can view active share links"
-  ON shared_links
-  FOR SELECT
-  TO anon
-  USING (is_active = true);
-
 -- Function to update updated_at timestamp
 CREATE OR REPLACE FUNCTION update_shared_links_updated_at()
 RETURNS TRIGGER AS $$

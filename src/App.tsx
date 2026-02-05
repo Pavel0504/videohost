@@ -17,6 +17,7 @@ import { FileUploadModal } from './components/FileUploadModal';
 import { DeleteConfirmModal } from './components/DeleteConfirmModal';
 import { RenameItemModal } from './components/RenameItemModal';
 import { ShareModal } from './components/ShareModal';
+import { MoveItemModal } from './components/MoveItemModal';
 import { SelectionActionBar } from './components/SelectionActionBar';
 import { VideoPlayer } from './components/VideoPlayer';
 import { ImageViewer } from './components/ImageViewer';
@@ -24,7 +25,7 @@ import { PDFViewer } from './components/PDFViewer';
 import { ContinueWatchingBanner } from './components/ContinueWatchingBanner';
 import { InstallPWA } from './components/InstallPWA';
 import { signOut } from './lib/auth';
-import { deleteItems, renameFolder, renameFile } from './lib/itemOperations';
+import { deleteItems, renameFolder, renameFile, moveFolder, moveFile } from './lib/itemOperations';
 import type { SortState, SortField, SortOrder } from './types/filter';
 import type { GridItem } from './types/gridItem';
 
@@ -55,8 +56,10 @@ function App() {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isRenameModalOpen, setIsRenameModalOpen] = useState(false);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const [isMoveModalOpen, setIsMoveModalOpen] = useState(false);
   const [itemToRename, setItemToRename] = useState<GridItem | null>(null);
   const [itemToShare, setItemToShare] = useState<GridItem | null>(null);
+  const [itemToMove, setItemToMove] = useState<GridItem | null>(null);
   const [videoPlayerOpen, setVideoPlayerOpen] = useState(false);
   const [currentVideo, setCurrentVideo] = useState<GridItem | null>(null);
   const [imageViewerOpen, setImageViewerOpen] = useState(false);
@@ -173,8 +176,35 @@ function App() {
     }
   };
 
+  const handleMove = () => {
+    const selected = getSelectedItems(sortedItems);
+    if (selected.length === 1) {
+      setItemToMove(selected[0]);
+      setIsMoveModalOpen(true);
+    }
+  };
+
+  const handleMoveConfirm = async (targetFolderId: string | null) => {
+    if (!itemToMove) return;
+
+    let result;
+    if (itemToMove.type === 'folder') {
+      result = await moveFolder(itemToMove.id, targetFolderId);
+    } else {
+      result = await moveFile(itemToMove.id, targetFolderId);
+    }
+
+    if (!result.error) {
+      clearSelection();
+      reload();
+    } else {
+      throw new Error(result.error.message);
+    }
+  };
+
   const canRename = selectionCount === 1;
   const canShare = selectionCount === 1 && getSelectedItems(sortedItems).some(item => item.type === 'file');
+  const canMove = selectionCount === 1;
 
   const handleContinueWatching = (video: GridItem) => {
     if (video.file?.type === 'video') {
@@ -345,14 +375,27 @@ function App() {
         item={itemToShare}
       />
 
+      <MoveItemModal
+        isOpen={isMoveModalOpen}
+        onClose={() => {
+          setIsMoveModalOpen(false);
+          setItemToMove(null);
+        }}
+        onConfirm={handleMoveConfirm}
+        item={itemToMove}
+        currentFolderId={currentFolderId}
+      />
+
       <SelectionActionBar
         selectionCount={selectionCount}
         onDelete={handleDelete}
         onRename={handleRename}
         onShare={handleShare}
+        onMove={handleMove}
         onClearSelection={clearSelection}
         canRename={canRename}
         canShare={canShare}
+        canMove={canMove}
       />
 
       {videoPlayerOpen && currentVideo && currentVideo.file && (

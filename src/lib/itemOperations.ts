@@ -257,3 +257,73 @@ export async function renameFile(
     };
   }
 }
+
+export async function moveFolder(
+  folderId: string,
+  targetFolderId: string | null
+): Promise<{ error: { message: string } | null }> {
+  try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return {
+        error: { message: 'You must be logged in to move folders' },
+      };
+    }
+
+    const { error } = await supabase
+      .from('folders')
+      .update({ parent_id: targetFolderId })
+      .eq('id', folderId)
+      .eq('user_id', user.id);
+
+    if (error) {
+      return { error: { message: error.message } };
+    }
+
+    return { error: null };
+  } catch (err) {
+    return {
+      error: {
+        message: err instanceof Error ? err.message : 'Unknown error occurred',
+      },
+    };
+  }
+}
+
+export async function moveFile(
+  fileId: string,
+  targetFolderId: string | null
+): Promise<{ error: { message: string } | null }> {
+  try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return {
+        error: { message: 'You must be logged in to move files' },
+      };
+    }
+
+    const { error } = await supabase
+      .from('files')
+      .update({ folder_id: targetFolderId })
+      .eq('id', fileId)
+      .eq('user_id', user.id);
+
+    if (error) {
+      return { error: { message: error.message } };
+    }
+
+    return { error: null };
+  } catch (err) {
+    return {
+      error: {
+        message: err instanceof Error ? err.message : 'Unknown error occurred',
+      },
+    };
+  }
+}
