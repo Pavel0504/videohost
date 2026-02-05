@@ -35,12 +35,12 @@ export function CreateFolderModal({
     const trimmedName = folderName.trim();
 
     if (!trimmedName) {
-      setFieldError('Folder name is required');
+      setFieldError('Название папки обязательно');
       return false;
     }
 
     if (trimmedName.length > 255) {
-      setFieldError('Folder name is too long (max 255 characters)');
+      setFieldError('Название папки слишком длинное (максимум 255 символов)');
       return false;
     }
 
@@ -132,7 +132,7 @@ export function CreateFolderModal({
               <Folder className="w-6 h-6" style={{ color: 'var(--accent)' }} />
             </div>
             <h2 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>
-              Create New Folder
+              Создать папку
             </h2>
           </div>
 
@@ -144,7 +144,7 @@ export function CreateFolderModal({
               backgroundColor: 'var(--bg-tertiary)',
               color: 'var(--text-secondary)',
             }}
-            title="Close"
+            title="Закрыть"
           >
             <X className="w-5 h-5" />
           </button>
@@ -170,7 +170,7 @@ export function CreateFolderModal({
               className="block text-sm font-medium mb-2"
               style={{ color: 'var(--text-secondary)' }}
             >
-              Folder Name
+              Название папки
             </label>
             <input
               id="folderName"
@@ -192,7 +192,7 @@ export function CreateFolderModal({
                       color: 'var(--text-primary)',
                     }
               }
-              placeholder="Enter folder name"
+              placeholder="Введите название папки"
               disabled={isCreating}
               autoFocus
             />
@@ -206,7 +206,7 @@ export function CreateFolderModal({
           {isCreating && (
             <div className="space-y-2 animate-slideDown">
               <div className="flex items-center justify-between text-sm">
-                <span style={{ color: 'var(--text-secondary)' }}>Creating folder...</span>
+                <span style={{ color: 'var(--text-secondary)' }}>Создание папки...</span>
                 <span
                   className="font-semibold"
                   style={{ color: 'var(--accent)' }}
@@ -248,7 +248,7 @@ export function CreateFolderModal({
                 e.currentTarget.style.backgroundColor = 'var(--bg-tertiary)';
               }}
             >
-              Cancel
+              Отмена
             </button>
 
             <button
@@ -267,7 +267,7 @@ export function CreateFolderModal({
                 e.currentTarget.style.backgroundColor = 'var(--accent)';
               }}
             >
-              {isCreating ? 'Creating...' : 'Create'}
+              {isCreating ? 'Создание...' : 'Создать'}
             </button>
           </div>
         </form>

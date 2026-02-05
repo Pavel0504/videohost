@@ -13,19 +13,16 @@ export function useSelection() {
     setSelectedItems((prev) => {
       const newSet = new Set(prev);
 
-      if (isCtrlKey) {
+      // Если есть выделенные элементы, добавляем/убираем элемент из выделения
+      if (newSet.size > 0) {
         if (newSet.has(itemId)) {
           newSet.delete(itemId);
         } else {
           newSet.add(itemId);
         }
       } else {
-        if (newSet.has(itemId) && newSet.size === 1) {
-          newSet.clear();
-        } else {
-          newSet.clear();
-          newSet.add(itemId);
-        }
+        // Если нет выделенных элементов, выделяем только этот
+        newSet.add(itemId);
       }
 
       return newSet;

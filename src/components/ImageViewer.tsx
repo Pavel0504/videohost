@@ -126,7 +126,7 @@ export function ImageViewer({
   };
 
   const handleImageError = () => {
-    setError('Failed to load image. Please try again later.');
+    setError('Не удалось загрузить изображение. Попробуйте еще раз.');
     setIsLoading(false);
   };
 
@@ -160,7 +160,7 @@ export function ImageViewer({
               backgroundColor: 'var(--bg-tertiary)',
               color: 'var(--text-primary)',
             }}
-            title="Zoom out"
+            title="Уменьшить"
           >
             <ZoomOut className="w-5 h-5" />
           </button>
@@ -183,7 +183,7 @@ export function ImageViewer({
               backgroundColor: 'var(--bg-tertiary)',
               color: 'var(--text-primary)',
             }}
-            title="Zoom in"
+            title="Увеличить"
           >
             <ZoomIn className="w-5 h-5" />
           </button>
@@ -195,7 +195,7 @@ export function ImageViewer({
               backgroundColor: 'var(--bg-tertiary)',
               color: 'var(--text-primary)',
             }}
-            title="Reset zoom"
+            title="Сбросить масштаб"
           >
             <RotateCcw className="w-5 h-5" />
           </button>
@@ -212,7 +212,7 @@ export function ImageViewer({
               backgroundColor: 'var(--bg-tertiary)',
               color: 'var(--text-primary)',
             }}
-            title="Close (Esc)"
+            title="Закрыть (Esc)"
           >
             <X className="w-5 h-5" />
           </button>
@@ -241,7 +241,7 @@ export function ImageViewer({
                 className="w-12 h-12 border-4 border-t-transparent rounded-full animate-spin mx-auto"
                 style={{ borderColor: 'var(--accent)', borderTopColor: 'transparent' }}
               />
-              <p className="text-white text-lg">Loading image...</p>
+              <p className="text-white text-lg">Загрузка изображения...</p>
             </div>
           </div>
         )}
@@ -264,7 +264,7 @@ export function ImageViewer({
                 className="px-6 py-3 rounded-lg font-medium text-white transition-all hover:scale-105 active:scale-95"
                 style={{ backgroundColor: 'var(--accent)' }}
               >
-                Close
+                Закрыть
               </button>
             </div>
           </div>
@@ -295,10 +295,10 @@ export function ImageViewer({
         }}
       >
         <p className="hidden sm:block">
-          Use mouse wheel or pinch gestures to zoom. Drag to pan when zoomed in. Press Esc to close.
+          Используйте колесико мыши или жесты для масштабирования. Перетаскивайте для перемещения. Нажмите Esc для закрытия.
         </p>
         <p className="sm:hidden">
-          Pinch to zoom. Drag to pan when zoomed in. Tap X to close.
+          Сведите пальцы для масштабирования. Перетаскивайте для перемещения. Нажмите X для закрытия.
         </p>
       </div>
 

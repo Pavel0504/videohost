@@ -1,19 +1,23 @@
-import { Trash2, Edit2, X } from 'lucide-react';
+import { Trash2, Edit2, X, Share2 } from 'lucide-react';
 
 interface SelectionActionBarProps {
   selectionCount: number;
   onDelete: () => void;
   onRename: () => void;
+  onShare: () => void;
   onClearSelection: () => void;
   canRename: boolean;
+  canShare: boolean;
 }
 
 export function SelectionActionBar({
   selectionCount,
   onDelete,
   onRename,
+  onShare,
   onClearSelection,
   canRename,
+  canShare,
 }: SelectionActionBarProps) {
   if (selectionCount === 0) return null;
 
@@ -44,7 +48,7 @@ export function SelectionActionBar({
             className="text-sm font-medium whitespace-nowrap"
             style={{ color: 'var(--text-primary)' }}
           >
-            {selectionCount} selected
+            {selectionCount} выбрано
           </span>
         </div>
 
@@ -52,6 +56,27 @@ export function SelectionActionBar({
           className="w-px h-8"
           style={{ backgroundColor: 'var(--border-color)' }}
         />
+
+        {canShare && (
+          <button
+            onClick={onShare}
+            className="flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all hover:scale-105 active:scale-95"
+            style={{
+              backgroundColor: 'var(--accent)',
+              color: '#FFFFFF',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = 'var(--accent-hover)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = 'var(--accent)';
+            }}
+            title="Поделиться"
+          >
+            <Share2 className="w-4 h-4" />
+            <span className="hidden sm:inline">Поделиться</span>
+          </button>
+        )}
 
         {canRename && (
           <button
@@ -67,20 +92,20 @@ export function SelectionActionBar({
             onMouseLeave={(e) => {
               e.currentTarget.style.backgroundColor = 'var(--accent)';
             }}
-            title="Rename"
+            title="Переименовать"
           >
             <Edit2 className="w-4 h-4" />
-            <span className="hidden sm:inline">Rename</span>
+            <span className="hidden sm:inline">Переименовать</span>
           </button>
         )}
 
         <button
           onClick={onDelete}
           className="flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-white transition-all hover:scale-105 active:scale-95 bg-red-600 hover:bg-red-700"
-          title="Delete"
+          title="Удалить"
         >
           <Trash2 className="w-4 h-4" />
-          <span className="hidden sm:inline">Delete</span>
+          <span className="hidden sm:inline">Удалить</span>
         </button>
 
         <button
@@ -96,7 +121,7 @@ export function SelectionActionBar({
           onMouseLeave={(e) => {
             e.currentTarget.style.backgroundColor = 'var(--bg-tertiary)';
           }}
-          title="Clear selection"
+          title="Снять выделение"
         >
           <X className="w-4 h-4" />
         </button>

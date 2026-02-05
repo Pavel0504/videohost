@@ -84,7 +84,7 @@ export function DeleteConfirmModal({
               <Trash2 className="w-6 h-6 text-red-600" />
             </div>
             <h2 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>
-              Delete Items
+              Удалить элементы
             </h2>
           </div>
 
@@ -112,20 +112,20 @@ export function DeleteConfirmModal({
           <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
           <div>
             <p className="text-sm font-semibold text-red-600 mb-1">
-              This action cannot be undone
+              Это действие нельзя отменить
             </p>
             <p className="text-sm text-red-600">
-              You are about to delete{' '}
-              {folderCount > 0 && `${folderCount} folder${folderCount > 1 ? 's' : ''}`}
-              {folderCount > 0 && fileCount > 0 && ' and '}
-              {fileCount > 0 && `${fileCount} file${fileCount > 1 ? 's' : ''}`}.
+              Вы собираетесь удалить{' '}
+              {folderCount > 0 && `${folderCount} ${folderCount === 1 ? 'папку' : folderCount < 5 ? 'папки' : 'папок'}`}
+              {folderCount > 0 && fileCount > 0 && ' и '}
+              {fileCount > 0 && `${fileCount} ${fileCount === 1 ? 'файл' : fileCount < 5 ? 'файла' : 'файлов'}`}.
             </p>
           </div>
         </div>
 
         <div className="mb-6">
           <p className="text-sm font-medium mb-3" style={{ color: 'var(--text-secondary)' }}>
-            Items to be deleted:
+            Элементы для удаления:
           </p>
           <div
             className="max-h-48 overflow-y-auto rounded-lg p-3 space-y-2"
@@ -159,7 +159,7 @@ export function DeleteConfirmModal({
         {isDeleting && (
           <div className="mb-6 space-y-2 animate-slideDown">
             <div className="flex items-center justify-between text-sm">
-              <span style={{ color: 'var(--text-secondary)' }}>Deleting...</span>
+              <span style={{ color: 'var(--text-secondary)' }}>Удаление...</span>
               <span className="font-semibold text-red-600">{progress}%</span>
             </div>
             <div
@@ -193,7 +193,7 @@ export function DeleteConfirmModal({
               e.currentTarget.style.backgroundColor = 'var(--bg-tertiary)';
             }}
           >
-            Cancel
+            Отмена
           </button>
 
           <button
@@ -202,7 +202,7 @@ export function DeleteConfirmModal({
             disabled={isDeleting}
             className="flex-1 px-4 py-3 rounded-lg font-medium text-white transition-all hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed bg-red-600 hover:bg-red-700"
           >
-            {isDeleting ? 'Deleting...' : 'Delete'}
+            {isDeleting ? 'Удаление...' : 'Удалить'}
           </button>
         </div>
       </div>

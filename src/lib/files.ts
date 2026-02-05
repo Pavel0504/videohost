@@ -39,6 +39,7 @@ export async function createFile(
         name: fileName,
         type: data.type,
         file_path: data.file_path,
+        preview_path: data.preview_path || null,
         size: data.size,
         mime_type: data.mime_type,
       })
@@ -120,7 +121,7 @@ export async function getFiles(
 export async function uploadFile(
   file: globalThis.File,
   onProgress: (progress: number) => void
-): Promise<{ success: boolean; filePath: string; error?: string }> {
+): Promise<{ success: boolean; filePath: string; previewPath?: string | null; error?: string }> {
   try {
     const {
       data: { session },
@@ -156,6 +157,7 @@ export async function uploadFile(
             resolve({
               success: true,
               filePath: response.filePath,
+              previewPath: response.previewPath,
             });
           } catch (err) {
             resolve({

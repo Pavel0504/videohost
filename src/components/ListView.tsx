@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { FileItemIcon, getFileTypeFromExtension } from './icons';
-import { Check } from 'lucide-react';
+import { Check, Tag } from 'lucide-react';
 import type { GridItem } from '../types/gridItem';
 
 interface ListViewProps {
@@ -21,8 +21,15 @@ export function ListView({
 }: ListViewProps) {
   const clickTimerRef = useRef<NodeJS.Timeout | null>(null);
   const clickCountRef = useRef<number>(0);
+  const longPressTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const isTouchDevice = useRef(false);
 
   const handleClick = (item: GridItem, e: React.MouseEvent) => {
+    // Игнорируем клики мыши на touch-устройствах
+    if (isTouchDevice.current) {
+      return;
+    }
+
     clickCountRef.current += 1;
 
     if (clickTimerRef.current) {
@@ -31,10 +38,12 @@ export function ListView({
 
     clickTimerRef.current = setTimeout(() => {
       if (clickCountRef.current === 1) {
+        // Один клик - выделение (ПК)
         if (onItemClick) {
           onItemClick(item, e);
         }
       } else if (clickCountRef.current === 2) {
+        // Двойной клик - открытие (ПК)
         if (onItemDoubleClick) {
           onItemDoubleClick(item);
         }
@@ -45,20 +54,45 @@ export function ListView({
   };
 
   const handleTouchStart = (item: GridItem, e: React.TouchEvent) => {
-    const timeout = setTimeout(() => {
+    isTouchDevice.current = true;
+    let isLongPress = false;
+
+    // Долгое нажатие для выделения (мобильные)
+    longPressTimerRef.current = setTimeout(() => {
+      isLongPress = true;
       if (onItemLongPress) {
         onItemLongPress(item);
       }
     }, 500);
 
-    const cleanup = () => {
-      clearTimeout(timeout);
-      e.currentTarget.removeEventListener('touchend', cleanup as any);
-      e.currentTarget.removeEventListener('touchmove', cleanup as any);
+    const handleTouchEnd = () => {
+      if (longPressTimerRef.current) {
+        clearTimeout(longPressTimerRef.current);
+      }
+
+      // Если не было долгого нажатия, открываем элемент (мобильные)
+      if (!isLongPress && onItemDoubleClick) {
+        onItemDoubleClick(item);
+      }
+
+      cleanup();
     };
 
-    e.currentTarget.addEventListener('touchend', cleanup as any);
-    e.currentTarget.addEventListener('touchmove', cleanup as any);
+    const handleTouchMove = () => {
+      // Отменяем долгое нажатие при движении
+      if (longPressTimerRef.current) {
+        clearTimeout(longPressTimerRef.current);
+      }
+      cleanup();
+    };
+
+    const cleanup = () => {
+      e.currentTarget.removeEventListener('touchend', handleTouchEnd as any);
+      e.currentTarget.removeEventListener('touchmove', handleTouchMove as any);
+    };
+
+    e.currentTarget.addEventListener('touchend', handleTouchEnd as any, { once: true });
+    e.currentTarget.addEventListener('touchmove', handleTouchMove as any, { once: true });
   };
 
   const getFileType = (item: GridItem): 'folder' | 'video' | 'image' | 'document' | 'file' => {
@@ -95,6 +129,16 @@ export function ListView({
     return !!(item.watchProgress && item.watchProgress.progress_seconds > 0 && !item.watchProgress.is_completed);
   };
 
+  const getLabel = (item: GridItem): { label: string; color: string } | null => {
+    const label = item.type === 'folder' ? item.folder?.label : item.file?.label;
+    const color = item.type === 'folder' ? item.folder?.label_color : item.file?.label_color;
+
+    if (label && color) {
+      return { label, color };
+    }
+    return null;
+  };
+
   if (items.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-16 animate-fadeIn">
@@ -105,10 +149,10 @@ export function ListView({
           <FileItemIcon type="folder" size={48} />
         </div>
         <p className="text-lg font-medium animate-fadeInUp" style={{ color: 'var(--text-secondary)', animationDelay: '0.2s' }}>
-          No files or folders
+          Нет файлов или папок
         </p>
         <p className="text-sm mt-2 animate-fadeInUp" style={{ color: 'var(--text-tertiary)', animationDelay: '0.3s' }}>
-          Create a folder or upload files to get started
+          Создайте папку или загрузите файлы для начала работы
         </p>
       </div>
     );
@@ -131,12 +175,26 @@ export function ListView({
                 : `0 1px 3px var(--shadow)`,
               animationDelay: `${Math.min(index * 0.03, 0.5)}s`,
             }}
-            title={`${item.type === 'folder' ? 'Folder' : 'File'}: ${item.name}`}
+            title={`${item.type === 'folder' ? 'Папка' : 'Файл'}: ${item.name}`}
           >
             <div
-              className="flex-shrink-0 w-10 h-10 md:w-12 md:h-12 flex items-center justify-center rounded-lg transition-colors group-hover:opacity-90 relative"
+              className="flex-shrink-0 w-10 h-10 md:w-12 md:h-12 flex items-center justify-center rounded-lg transition-colors group-hover:opacity-90 relative overflow-hidden"
               style={{ backgroundColor: selected ? 'rgba(255, 255, 255, 0.2)' : 'var(--bg-tertiary)' }}
             >
+              {item.file?.preview_path ? (
+                <img
+                  src={item.file.preview_path}
+                  alt={item.name}
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                />
+              ) : (
+                <FileItemIcon
+                  type={getFileType(item)}
+                  size={24}
+                  className="md:w-7 md:h-7"
+                />
+              )}
               {selected && (
                 <div
                   className="absolute inset-0 flex items-center justify-center animate-scaleIn"
@@ -145,11 +203,6 @@ export function ListView({
                   <Check className="w-5 h-5" style={{ color: 'var(--accent)' }} />
                 </div>
               )}
-              <FileItemIcon
-                type={getFileType(item)}
-                size={24}
-                className="md:w-7 md:h-7"
-              />
             </div>
 
           <div className="flex-1 min-w-0">
@@ -161,12 +214,12 @@ export function ListView({
               {item.name}
             </p>
 
-            <div className="flex items-center gap-2 mt-1">
+            <div className="flex items-center gap-2 mt-1 flex-wrap">
               <span
                 className="text-xs"
                 style={{ color: selected ? 'rgba(255, 255, 255, 0.8)' : 'var(--text-tertiary)' }}
               >
-                {item.type === 'folder' ? 'Folder' : item.file?.type || 'File'}
+                {item.type === 'folder' ? 'Папка' : item.file?.type === 'video' ? 'Видео' : item.file?.type === 'image' ? 'Изображение' : item.file?.type === 'document' ? 'Документ' : 'Файл'}
               </span>
 
               {item.file && (
@@ -181,6 +234,26 @@ export function ListView({
                   >
                     {new Date(item.created_at).toLocaleDateString()}
                   </span>
+                </>
+              )}
+
+              {!selected && getLabel(item) && (
+                <>
+                  <span
+                    className="w-1 h-1 rounded-full"
+                    style={{ backgroundColor: 'var(--text-tertiary)' }}
+                  />
+                  <div
+                    className="px-2 py-0.5 rounded flex items-center gap-1 text-xs font-medium"
+                    style={{
+                      backgroundColor: getLabel(item)!.color,
+                      color: '#FFFFFF',
+                    }}
+                    title={getLabel(item)!.label}
+                  >
+                    <Tag className="w-3 h-3" />
+                    <span>{getLabel(item)!.label}</span>
+                  </div>
                 </>
               )}
             </div>
@@ -231,7 +304,7 @@ export function ListView({
                 style={{ backgroundColor: '#10B981' }}
               />
               <span className="text-xs font-medium text-green-600">
-                Completed
+                Завершено
               </span>
             </div>
           )}

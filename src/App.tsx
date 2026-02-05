@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { LogOut } from 'lucide-react';
 import { useAuth } from './hooks/useAuth';
 import { useViewMode } from './hooks/useViewMode';
 import { useGridItems } from './hooks/useGridItems';
@@ -15,11 +16,13 @@ import { CreateFolderModal } from './components/CreateFolderModal';
 import { FileUploadModal } from './components/FileUploadModal';
 import { DeleteConfirmModal } from './components/DeleteConfirmModal';
 import { RenameItemModal } from './components/RenameItemModal';
+import { ShareModal } from './components/ShareModal';
 import { SelectionActionBar } from './components/SelectionActionBar';
 import { VideoPlayer } from './components/VideoPlayer';
 import { ImageViewer } from './components/ImageViewer';
 import { PDFViewer } from './components/PDFViewer';
 import { ContinueWatchingBanner } from './components/ContinueWatchingBanner';
+import { InstallPWA } from './components/InstallPWA';
 import { signOut } from './lib/auth';
 import { deleteItems, renameFolder, renameFile } from './lib/itemOperations';
 import type { SortState, SortField, SortOrder } from './types/filter';
@@ -51,7 +54,9 @@ function App() {
   const [isFileUploadModalOpen, setIsFileUploadModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isRenameModalOpen, setIsRenameModalOpen] = useState(false);
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [itemToRename, setItemToRename] = useState<GridItem | null>(null);
+  const [itemToShare, setItemToShare] = useState<GridItem | null>(null);
   const [videoPlayerOpen, setVideoPlayerOpen] = useState(false);
   const [currentVideo, setCurrentVideo] = useState<GridItem | null>(null);
   const [imageViewerOpen, setImageViewerOpen] = useState(false);
@@ -142,14 +147,14 @@ function App() {
     }
   };
 
-  const handleRenameConfirm = async (newName: string) => {
+  const handleRenameConfirm = async (newName: string, label?: string | null, labelColor?: string | null) => {
     if (!itemToRename) return;
 
     let result;
     if (itemToRename.type === 'folder') {
-      result = await renameFolder(itemToRename.id, newName);
+      result = await renameFolder(itemToRename.id, newName, label, labelColor);
     } else {
-      result = await renameFile(itemToRename.id, newName);
+      result = await renameFile(itemToRename.id, newName, label, labelColor);
     }
 
     if (!result.error) {
@@ -160,7 +165,16 @@ function App() {
     }
   };
 
+  const handleShare = () => {
+    const selected = getSelectedItems(sortedItems);
+    if (selected.length === 1 && selected[0].type === 'file') {
+      setItemToShare(selected[0]);
+      setIsShareModalOpen(true);
+    }
+  };
+
   const canRename = selectionCount === 1;
+  const canShare = selectionCount === 1 && getSelectedItems(sortedItems).some(item => item.type === 'file');
 
   const handleContinueWatching = (video: GridItem) => {
     if (video.file?.type === 'video') {
@@ -174,7 +188,7 @@ function App() {
       <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--bg-primary)' }}>
         <div className="text-center space-y-4">
           <div className="w-12 h-12 border-4 border-t-transparent rounded-full animate-spin mx-auto" style={{ borderColor: 'var(--accent)', borderTopColor: 'transparent' }} />
-          <p style={{ color: 'var(--text-secondary)' }}>Loading...</p>
+          <p style={{ color: 'var(--text-secondary)' }}>Загрузка...</p>
         </div>
       </div>
     );
@@ -187,21 +201,22 @@ function App() {
   return (
     <div className="min-h-screen animate-fadeIn" style={{ backgroundColor: 'var(--bg-primary)' }}>
       <Header showBackButton={canGoBack} onBackClick={goBack} />
+      <InstallPWA />
 
       <div className="p-4 md:p-8">
         <div className="max-w-7xl mx-auto">
           <div className="rounded-lg shadow-md p-6 mb-6 animate-fadeInDown transition-smooth hover-lift" style={{ backgroundColor: 'var(--bg-secondary)', boxShadow: `0 4px 6px var(--shadow)` }}>
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h1 className="text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>My Files</h1>
-                <p style={{ color: 'var(--text-secondary)' }}>Signed in as {user.email}</p>
+                <h1 className="text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>Мои файлы</h1>
+                <p style={{ color: 'var(--text-secondary)' }}>Вы вошли как {user.email}</p>
               </div>
               <button
                 onClick={() => signOut()}
-                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors button-press hover-lift"
-                title="Sign out from your account"
+                className="p-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-all hover:scale-110 active:scale-95"
+                title="Выйти из аккаунта"
               >
-                Sign Out
+                <LogOut className="w-5 h-5" />
               </button>
             </div>
             <div className="flex flex-wrap gap-3">
@@ -217,9 +232,9 @@ function App() {
                 onMouseLeave={(e) => {
                   e.currentTarget.style.backgroundColor = 'var(--accent)';
                 }}
-                title="Create a new folder in the current location"
+                title="Создать новую папку в текущем расположении"
               >
-                Create New Folder
+                Создать папку
               </button>
               <button
                 onClick={() => setIsFileUploadModalOpen(true)}
@@ -233,9 +248,9 @@ function App() {
                 onMouseLeave={(e) => {
                   e.currentTarget.style.backgroundColor = 'var(--accent)';
                 }}
-                title="Upload videos, images, or documents"
+                title="Загрузить видео, изображения или документы"
               >
-                Upload Files
+                Загрузить файлы
               </button>
             </div>
           </div>
@@ -259,7 +274,7 @@ function App() {
             <div className="flex items-center justify-center py-16 animate-fadeIn">
               <div className="text-center space-y-4">
                 <div className="w-12 h-12 border-4 border-t-transparent rounded-full animate-spin mx-auto" style={{ borderColor: 'var(--accent)', borderTopColor: 'transparent' }} />
-                <p style={{ color: 'var(--text-secondary)' }}>Loading files and folders...</p>
+                <p style={{ color: 'var(--text-secondary)' }}>Загрузка файлов и папок...</p>
               </div>
             </div>
           ) : itemsError ? (
@@ -267,7 +282,7 @@ function App() {
               <p className="text-red-600">{itemsError}</p>
             </div>
           ) : viewMode === 'grid' ? (
-            <div className="rounded-lg p-6 animate-fadeInUp transition-smooth hover-lift" style={{ backgroundColor: 'var(--bg-secondary)', boxShadow: `0 4px 6px var(--shadow)`, animationDelay: '0.3s' }}>
+            <div className="rounded-lg p-6 animate-fadeInUp transition-smooth hover-lift max-h-[calc(100vh-400px)] md:max-h-none overflow-auto" style={{ backgroundColor: 'var(--bg-secondary)', boxShadow: `0 4px 6px var(--shadow)`, animationDelay: '0.3s' }}>
               <GridView
                 items={sortedItems}
                 onItemClick={handleItemClick}
@@ -277,7 +292,7 @@ function App() {
               />
             </div>
           ) : (
-            <div className="rounded-lg p-6 animate-fadeInUp transition-smooth hover-lift" style={{ backgroundColor: 'var(--bg-secondary)', boxShadow: `0 4px 6px var(--shadow)`, animationDelay: '0.3s' }}>
+            <div className="rounded-lg p-6 animate-fadeInUp transition-smooth hover-lift max-h-[calc(100vh-400px)] md:max-h-none overflow-auto" style={{ backgroundColor: 'var(--bg-secondary)', boxShadow: `0 4px 6px var(--shadow)`, animationDelay: '0.3s' }}>
               <ListView
                 items={sortedItems}
                 onItemClick={handleItemClick}
@@ -321,12 +336,23 @@ function App() {
         item={itemToRename}
       />
 
+      <ShareModal
+        isOpen={isShareModalOpen}
+        onClose={() => {
+          setIsShareModalOpen(false);
+          setItemToShare(null);
+        }}
+        item={itemToShare}
+      />
+
       <SelectionActionBar
         selectionCount={selectionCount}
         onDelete={handleDelete}
         onRename={handleRename}
+        onShare={handleShare}
         onClearSelection={clearSelection}
         canRename={canRename}
+        canShare={canShare}
       />
 
       {videoPlayerOpen && currentVideo && currentVideo.file && (

@@ -95,7 +95,7 @@ export function ContinueWatchingBanner({ onContinueWatching }: ContinueWatchingB
                 className="text-xs md:text-sm font-semibold uppercase tracking-wide"
                 style={{ color: 'var(--accent)' }}
               >
-                Continue Watching
+                Продолжить просмотр
               </p>
             </div>
 
@@ -127,7 +127,7 @@ export function ContinueWatchingBanner({ onContinueWatching }: ContinueWatchingB
                 }}
               >
                 <span className="text-xs font-semibold">
-                  {Math.round(getProgressPercentage())}% watched
+                  {Math.round(getProgressPercentage())}% просмотрено
                 </span>
               </div>
             </div>
@@ -148,7 +148,7 @@ export function ContinueWatchingBanner({ onContinueWatching }: ContinueWatchingB
               }}
             >
               <Play className="w-4 h-4 md:w-5 md:h-5" fill="currentColor" />
-              <span className="hidden sm:inline">Continue</span>
+              <span className="hidden sm:inline">Продолжить</span>
             </button>
 
             <button
@@ -164,7 +164,7 @@ export function ContinueWatchingBanner({ onContinueWatching }: ContinueWatchingB
               onMouseLeave={(e) => {
                 e.currentTarget.style.backgroundColor = 'var(--bg-tertiary)';
               }}
-              title="Dismiss"
+              title="Скрыть"
             >
               <X className="w-5 h-5" />
             </button>

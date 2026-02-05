@@ -1,16 +1,19 @@
 # VideoPlayer Component
 
-Full-featured video player component built with Video.js, supporting watch progress tracking, theme customization, and responsive design.
+Full-featured video player component built with Video.js, supporting watch progress tracking, background playback, theme customization, and responsive design.
 
 ## Features
 
 - Video.js integration with custom styling
+- **Background playback support** with two modes:
+  - **Minimized player** - Small floating window for in-app navigation
+  - **Picture-in-Picture (PiP)** - Native browser PiP mode
 - Automatic watch progress tracking and saving to database
 - Resume playback from last watched position
 - Theme-aware (light/dark mode support)
 - Responsive design for mobile and desktop
 - Multiple playback speed options (0.5x - 2x)
-- Keyboard shortcuts (Escape to close)
+- Keyboard shortcuts (Escape to close in fullscreen)
 - Loading and error states
 - Auto-save progress every 5 seconds
 - Mark video as completed when watched to the end (last 30 seconds)
@@ -78,37 +81,114 @@ The player automatically adapts to the current theme (light/dark):
 - Orange accent color for progress bar and volume
 - Round play button with accent color
 
+## Background Playback
+
+The player supports two modes of background playback:
+
+### 1. Minimized Player Mode
+
+Click the **Minimize** button (square icon) in the player header to minimize the player to a small floating window in the bottom-right corner of the screen.
+
+**Minimized Mode Features:**
+- Compact 320px-384px wide floating window
+- Video continues playing
+- Shows video title in header
+- Quick access controls:
+  - Maximize button - Returns to fullscreen
+  - Close button - Stops playback and closes player
+- User can navigate through files and folders while video plays
+- Window stays on top of other content (z-index: 50)
+- Smooth slide-up animation on minimize
+- Theme-aware styling
+
+**Use Cases:**
+- Browse your file library while watching a video
+- Multitask within the application
+- Keep video visible while organizing files
+
+### 2. Picture-in-Picture (PiP) Mode
+
+Video.js includes a built-in Picture-in-Picture toggle button in the control bar.
+
+**PiP Mode Features:**
+- Native browser Picture-in-Picture support
+- Video floats above all windows/tabs
+- Can be moved anywhere on screen
+- Works across browser tabs
+- Basic playback controls (play/pause)
+- Automatically exits on video end
+
+**Use Cases:**
+- Watch video while working in other applications
+- Keep video visible across browser tabs
+- System-level floating window
+
+**Browser Support:**
+- Chrome/Edge: Full support
+- Firefox: Full support
+- Safari: Full support
+- Mobile browsers: Limited/varies by device
+
+### Switching Between Modes
+
+1. **Fullscreen → Minimized**: Click minimize button in header
+2. **Minimized → Fullscreen**: Click maximize button in minimized window
+3. **Fullscreen/Minimized → PiP**: Click PiP button in Video.js controls
+4. **PiP → Fullscreen**: Click window or exit PiP from browser controls
+
 ## Keyboard Shortcuts
 
-- `Escape` - Close the video player
+- `Escape` - Close the video player (only in fullscreen mode)
 - Video.js default shortcuts:
   - `Space` or `K` - Play/Pause
   - `F` - Toggle fullscreen
   - `M` - Toggle mute
+  - `P` - Toggle Picture-in-Picture (if supported)
   - `Arrow Left/Right` - Seek backward/forward
   - `Arrow Up/Down` - Volume up/down
 
 ## Playback Controls
 
+### Player Header Controls
+- **Minimize button** - Minimize to floating window
+- **Close button** - Stop and close player
+
+### Video.js Controls
 - Play/Pause button
 - Progress bar with seek support
 - Volume control
 - Playback speed selector (0.5x, 0.75x, 1x, 1.25x, 1.5x, 2x)
 - Fullscreen toggle
+- **Picture-in-Picture toggle** - Enter native PiP mode
 - Current time / Duration display
 
 ## Responsive Design
 
+### Fullscreen Mode
+
 - **Desktop**:
   - Maximum width of 6xl (1152px)
   - 80px play button
-  - Full controls visible
+  - Full controls visible in header
 
 - **Mobile**:
   - Full-width player
   - 60px play button
   - Touch-optimized controls
   - Proper viewport handling
+
+### Minimized Mode
+
+- **Desktop**:
+  - 384px (24rem) wide floating window
+  - Positioned bottom-right with 1.5rem margin
+  - Full video controls available
+
+- **Mobile**:
+  - 320px (20rem) wide floating window
+  - Compact header with smaller controls
+  - Optimized for smaller screens
+  - Touch-friendly buttons
 
 ## Integration with App
 

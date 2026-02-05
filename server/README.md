@@ -6,6 +6,7 @@ Node.js сервер для хранения и стриминга файлов 
 
 - Загрузка файлов с отслеживанием прогресса
 - Удаление файлов
+- Автоматическое создание превью для видео и изображений
 - Стриминг видео с поддержкой Range requests
 - Аутентификация через Supabase JWT
 - Локальное хранилище файлов
@@ -17,6 +18,17 @@ Node.js сервер для хранения и стриминга файлов 
 - Node.js 18 или выше
 - npm или yarn
 - Supabase проект (для аутентификации)
+- ffmpeg (для генерации превью видео)
+  ```bash
+  # Linux (Ubuntu/Debian)
+  sudo apt-get install ffmpeg
+
+  # macOS
+  brew install ffmpeg
+
+  # Windows
+  # Скачайте с https://ffmpeg.org/download.html
+  ```
 - ngrok (для доступа через интернет)
 
 ## Установка
@@ -26,22 +38,37 @@ Node.js сервер для хранения и стриминга файлов 
 cd server
 ```
 
-2. Установите зависимости:
+2. Установите системные зависимости:
+```bash
+# Linux (Ubuntu/Debian)
+sudo apt-get install ffmpeg
+
+# macOS
+brew install ffmpeg
+```
+
+3. Установите Node.js зависимости:
 ```bash
 npm install
 ```
 
-3. Создайте файл .env на основе .env.example:
+4. Создайте файл .env на основе .env.example:
 ```bash
 cp .env.example .env
 ```
 
-4. Заполните переменные окружения в .env:
+5. Заполните переменные окружения в .env:
 ```env
 PORT=3001
 SUPABASE_URL=https://your-project.supabase.co
 SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 API_URL=http://localhost:3001
+```
+
+6. Убедитесь, что миграция БД применена (таблица files должна иметь колонку preview_path):
+```bash
+# Миграция должна быть применена автоматически
+# Если нет, примените вручную из supabase/migrations/
 ```
 
 ## Запуск
@@ -96,7 +123,7 @@ API_URL=https://abc123.ngrok.io
 
 ### POST /api/upload
 
-Загрузка файла на сервер.
+Загрузка файла на сервер с автоматическим созданием превью.
 
 **Аутентификация**: Требуется (Bearer token)
 
@@ -109,15 +136,18 @@ API_URL=https://abc123.ngrok.io
 {
   "success": true,
   "filePath": "https://your-url.ngrok.io/api/stream/user-id/filename.mp4",
+  "previewPath": "https://your-url.ngrok.io/api/preview/user-id/filename_thumb.webp",
   "fileName": "video.mp4",
   "fileSize": 1024000,
   "mimeType": "video/mp4"
 }
 ```
 
+**Примечание**: `previewPath` содержится только для видео и изображений. Для документов это поле может быть null.
+
 ### DELETE /api/files/:userId/:fileName
 
-Удаление файла с сервера.
+Удаление файла с сервера (удаляет и файл, и его превью).
 
 **Аутентификация**: Требуется (Bearer token)
 
@@ -127,6 +157,19 @@ API_URL=https://abc123.ngrok.io
   "success": true
 }
 ```
+
+### GET /api/preview/:userId/:fileName
+
+Получение превью файла.
+
+**Аутентификация**: Не требуется
+
+**Response**:
+- Status: 200 (если превью найдено) или 404
+- Content-Type: image/webp
+- Cache-Control: max-age=31536000 (кэширование на 1 год)
+
+Превью кэшируются на длительное время, так как они не меняются.
 
 ### GET /api/stream/:userId/:fileName
 
@@ -173,6 +216,9 @@ API_URL=https://abc123.ngrok.io
 uploads/
   {user_id}/
     {timestamp}_{filename}
+  .thumbnails/
+    {user_id}/
+      {filename}_thumb.webp
 ```
 
 Пример:
@@ -181,7 +227,17 @@ uploads/
   abc123-def456/
     1706439600000_video.mp4
     1706439700000_photo.jpg
+  .thumbnails/
+    abc123-def456/
+      video.mp4_thumb.webp
+      photo.jpg_thumb.webp
 ```
+
+### Генерация превью
+
+- **Видео**: Первый кадр в 5% видео, размер 320x240 (WebP)
+- **Изображения**: Центральная часть изображения, размер 320x240 (WebP)
+- **Документы**: Превью не генерируется (null)
 
 ## Безопасность
 

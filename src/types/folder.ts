@@ -3,6 +3,8 @@ export interface Folder {
   user_id: string;
   parent_id: string | null;
   name: string;
+  label?: string | null;
+  label_color?: string | null;
   created_at: string;
   updated_at: string;
 }

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>PWA Icon Generator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+    }
+    canvas {
+      border: 1px solid #ccc;
+      margin: 10px 0;
+    }
+    button {
+      background: #3B82F6;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 5px;
+    }
+    button:hover {
+      background: #2563EB;
+    }
+  </style>
+</head>
+<body>
+  <h1>PWA Icon Generator</h1>
+  <p>This will generate icons for your PWA. Click the button below to download all icons.</p>
+
+  <button onclick="generateAllIcons()">Generate All Icons</button>
+
+  <div id="canvases"></div>
+
+  <script>
+    const sizes = [72, 96, 128, 144, 152, 192, 384, 512];
+
+    function generateIcon(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      const gradient = ctx.createLinearGradient(0, 0, size, size);
+      gradient.addColorStop(0, '#3B82F6');
+      gradient.addColorStop(1, '#2563EB');
+
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, size, size);
+
+      ctx.fillStyle = 'white';
+      ctx.font = `bold ${size * 0.4}px Arial`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('F', size / 2, size / 2);
+
+      const padding = size * 0.15;
+      ctx.strokeStyle = 'white';
+      ctx.lineWidth = size * 0.02;
+      ctx.strokeRect(padding, padding, size - padding * 2, size - padding * 2);
+
+      return canvas;
+    }
+
+    function downloadCanvas(canvas, filename) {
+      canvas.toBlob(function(blob) {
+        const link = document.createElement('a');
+        link.download = filename;
+        link.href = URL.createObjectURL(blob);
+        link.click();
+      });
+    }
+
+    function generateAllIcons() {
+      const container = document.getElementById('canvases');
+      container.innerHTML = '';
+
+      sizes.forEach(size => {
+        const canvas = generateIcon(size);
+        container.appendChild(canvas);
+
+        const br = document.createElement('br');
+        container.appendChild(br);
+
+        const label = document.createElement('div');
+        label.textContent = `${size}x${size}`;
+        container.appendChild(label);
+
+        setTimeout(() => {
+          downloadCanvas(canvas, `icon-${size}x${size}.png`);
+        }, 100 * sizes.indexOf(size));
+      });
+
+      alert('Icons will download automatically. Save them to the public/ folder.');
+    }
+  </script>
+</body>
+</html>

@@ -56,7 +56,7 @@ export function Header({ showBackButton = false, onBackClick }: HeaderProps) {
               onMouseLeave={(e) => {
                 e.currentTarget.style.backgroundColor = 'var(--bg-tertiary)';
               }}
-              title="Go back"
+              title="Назад"
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
@@ -67,7 +67,7 @@ export function Header({ showBackButton = false, onBackClick }: HeaderProps) {
               className="text-lg md:text-xl font-bold"
               style={{ color: 'var(--text-primary)' }}
             >
-              File Storage
+              Файловое хранилище
             </h1>
           </div>
         </div>
@@ -114,7 +114,7 @@ export function Header({ showBackButton = false, onBackClick }: HeaderProps) {
             onMouseLeave={(e) => {
               e.currentTarget.style.backgroundColor = 'var(--bg-tertiary)';
             }}
-            title={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+            title={theme === 'light' ? 'Переключить на тёмную тему' : 'Переключить на светлую тему'}
           >
             {theme === 'light' ? (
               <Moon className="w-5 h-5" />

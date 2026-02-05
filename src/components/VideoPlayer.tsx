@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import videojs from 'video.js';
 import 'video.js/dist/video-js.css';
-import { X, Loader2 } from 'lucide-react';
+import { X, Loader2, Minimize2, Maximize2 } from 'lucide-react';
 import { updateWatchProgress } from '../lib/watchProgress';
 import { useTheme } from '../contexts/ThemeContext';
 import type Player from 'video.js/dist/types/player';
@@ -26,6 +26,7 @@ export function VideoPlayer({
   const playerRef = useRef<Player | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isMinimized, setIsMinimized] = useState(false);
   const saveIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
@@ -41,7 +42,7 @@ export function VideoPlayer({
         volumePanel: {
           inline: false,
         },
-        pictureInPictureToggle: false,
+        pictureInPictureToggle: true,
       },
     });
 
@@ -61,7 +62,7 @@ export function VideoPlayer({
     });
 
     player.on('error', () => {
-      setError('Failed to load video. Please try again later.');
+      setError('Не удалось загрузить видео. Попробуйте еще раз.');
       setIsLoading(false);
     });
 
@@ -113,16 +114,98 @@ export function VideoPlayer({
     onClose();
   };
 
+  const toggleMinimize = () => {
+    setIsMinimized(!isMinimized);
+  };
+
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !isMinimized) {
         handleClose();
       }
     };
 
     window.addEventListener('keydown', handleEscape);
     return () => window.removeEventListener('keydown', handleEscape);
-  }, []);
+  }, [isMinimized]);
+
+  if (isMinimized) {
+    return (
+      <div
+        className="fixed bottom-6 right-6 z-50 w-80 md:w-96 animate-slideUp shadow-2xl rounded-xl overflow-hidden"
+        style={{
+          backgroundColor: 'var(--bg-secondary)',
+          border: `2px solid var(--accent)`,
+        }}
+      >
+        <div
+          className="flex items-center justify-between px-3 py-2 cursor-move"
+          style={{
+            backgroundColor: 'var(--bg-tertiary)',
+            borderBottom: `1px solid var(--border-color)`,
+          }}
+        >
+          <div className="flex-1 min-w-0 mr-2">
+            <h3
+              className="text-sm font-semibold truncate"
+              style={{ color: 'var(--text-primary)' }}
+              title={videoTitle}
+            >
+              {videoTitle}
+            </h3>
+          </div>
+
+          <div className="flex items-center gap-1">
+            <button
+              onClick={toggleMinimize}
+              className="p-1.5 rounded-lg transition-all hover:scale-110 active:scale-95"
+              style={{
+                backgroundColor: 'var(--bg-secondary)',
+                color: 'var(--text-primary)',
+              }}
+              title="Развернуть"
+            >
+              <Maximize2 className="w-4 h-4" />
+            </button>
+
+            <button
+              onClick={handleClose}
+              className="p-1.5 rounded-lg transition-all hover:scale-110 active:scale-95"
+              style={{
+                backgroundColor: 'var(--bg-secondary)',
+                color: 'var(--text-primary)',
+              }}
+              title="Закрыть"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        <div className="relative aspect-video">
+          {isLoading && (
+            <div className="absolute inset-0 flex items-center justify-center z-10">
+              <Loader2
+                className="w-8 h-8 animate-spin"
+                style={{ color: 'var(--accent)' }}
+              />
+            </div>
+          )}
+
+          <div
+            data-vjs-player
+            className={`${theme === 'dark' ? 'vjs-theme-dark' : 'vjs-theme-light'}`}
+          >
+            <video
+              ref={videoRef}
+              className="video-js vjs-big-play-centered"
+              playsInline
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -145,17 +228,31 @@ export function VideoPlayer({
           </h2>
         </div>
 
-        <button
-          onClick={handleClose}
-          className="p-2 rounded-lg transition-all hover:scale-110 active:scale-95 flex-shrink-0"
-          style={{
-            backgroundColor: 'var(--bg-tertiary)',
-            color: 'var(--text-primary)',
-          }}
-          title="Close (Esc)"
-        >
-          <X className="w-5 h-5" />
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={toggleMinimize}
+            className="p-2 rounded-lg transition-all hover:scale-110 active:scale-95 flex-shrink-0"
+            style={{
+              backgroundColor: 'var(--bg-tertiary)',
+              color: 'var(--text-primary)',
+            }}
+            title="Свернуть"
+          >
+            <Minimize2 className="w-5 h-5" />
+          </button>
+
+          <button
+            onClick={handleClose}
+            className="p-2 rounded-lg transition-all hover:scale-110 active:scale-95 flex-shrink-0"
+            style={{
+              backgroundColor: 'var(--bg-tertiary)',
+              color: 'var(--text-primary)',
+            }}
+            title="Закрыть (Esc)"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
       </div>
 
       <div className="flex-1 flex items-center justify-center p-4 md:p-8">
@@ -167,7 +264,7 @@ export function VideoPlayer({
                   className="w-12 h-12 animate-spin mx-auto"
                   style={{ color: 'var(--accent)' }}
                 />
-                <p className="text-white text-lg">Loading video...</p>
+                <p className="text-white text-lg">Загрузка видео...</p>
               </div>
             </div>
           )}
@@ -190,7 +287,7 @@ export function VideoPlayer({
                   className="px-6 py-3 rounded-lg font-medium text-white transition-all hover:scale-105 active:scale-95"
                   style={{ backgroundColor: 'var(--accent)' }}
                 >
-                  Close
+                  Закрыть
                 </button>
               </div>
             </div>
@@ -314,8 +411,27 @@ export function VideoPlayer({
           }
         }
 
+        @keyframes slideUp {
+          from {
+            opacity: 0;
+            transform: translateY(100%);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
         .animate-fadeIn {
           animation: fadeIn 0.3s ease-out;
+        }
+
+        .animate-slideUp {
+          animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .vjs-picture-in-picture-control {
+          display: block !important;
         }
       `}</style>
     </div>

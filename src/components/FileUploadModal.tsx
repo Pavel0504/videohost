@@ -42,7 +42,7 @@ export function FileUploadModal({
   const validateFile = (file: globalThis.File): string | null => {
     const maxSize = 5 * 1024 * 1024 * 1024;
     if (file.size > maxSize) {
-      return `File "${file.name}" exceeds maximum size of 5GB`;
+      return `Файл "${file.name}" превышает максимальный размер 5 ГБ`;
     }
 
     const validTypes = [
@@ -62,7 +62,7 @@ export function FileUploadModal({
     );
 
     if (!isValid) {
-      return `File "${file.name}" has unsupported format`;
+      return `Файл "${file.name}" имеет неподдерживаемый формат`;
     }
 
     return null;
@@ -126,99 +126,140 @@ export function FileUploadModal({
     }
   };
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
+  const uploadSingleFile = async (fileItem: FileUploadProgress) => {
+    setFiles((prev) =>
+      prev.map((f) =>
+        f.id === fileItem.id ? { ...f, status: 'uploading' as const } : f
+      )
+    );
 
-    if (files.length === 0) {
-      setError('Please select at least one file');
-      return;
-    }
+    try {
+      const uploadResult = await uploadFile(fileItem.file, (progress) => {
+        setFiles((prev) =>
+          prev.map((f) =>
+            f.id === fileItem.id ? { ...f, progress: Math.round(progress) } : f
+          )
+        );
+      });
 
-    setIsUploading(true);
-    setError(null);
-
-    for (const fileItem of files) {
-      setFiles((prev) =>
-        prev.map((f) =>
-          f.id === fileItem.id ? { ...f, status: 'uploading' as const } : f
-        )
-      );
-
-      try {
-        const uploadResult = await uploadFile(fileItem.file, (progress) => {
-          setFiles((prev) =>
-            prev.map((f) =>
-              f.id === fileItem.id ? { ...f, progress: Math.round(progress) } : f
-            )
-          );
+      if (uploadResult.success) {
+        const result = await createFile({
+          name: fileItem.name,
+          type: fileItem.type,
+          file_path: uploadResult.filePath,
+          preview_path: uploadResult.previewPath,
+          size: fileItem.size,
+          mime_type: fileItem.file.type,
+          folder_id: folderId,
         });
 
-        if (uploadResult.success) {
-          const result = await createFile({
-            name: fileItem.name,
-            type: fileItem.type,
-            file_path: uploadResult.filePath,
-            size: fileItem.size,
-            mime_type: fileItem.file.type,
-            folder_id: folderId,
-          });
-
-          if (result.error) {
-            setFiles((prev) =>
-              prev.map((f) =>
-                f.id === fileItem.id
-                  ? { ...f, status: 'error' as const, error: result.error!.message }
-                  : f
-              )
-            );
-          } else {
-            setFiles((prev) =>
-              prev.map((f) =>
-                f.id === fileItem.id ? { ...f, status: 'success' as const, progress: 100 } : f
-              )
-            );
-          }
-        } else {
+        if (result.error) {
           setFiles((prev) =>
             prev.map((f) =>
               f.id === fileItem.id
-                ? {
-                    ...f,
-                    status: 'error' as const,
-                    error: uploadResult.error || 'Upload failed',
-                  }
+                ? { ...f, status: 'error' as const, error: result.error!.message }
                 : f
             )
           );
+        } else {
+          setFiles((prev) =>
+            prev.map((f) =>
+              f.id === fileItem.id ? { ...f, status: 'success' as const, progress: 100 } : f
+            )
+          );
         }
-      } catch (err) {
+      } else {
         setFiles((prev) =>
           prev.map((f) =>
             f.id === fileItem.id
               ? {
                   ...f,
                   status: 'error' as const,
-                  error: err instanceof Error ? err.message : 'Upload failed',
+                  error: uploadResult.error || 'Upload failed',
                 }
               : f
           )
         );
       }
+    } catch (err) {
+      setFiles((prev) =>
+        prev.map((f) =>
+          f.id === fileItem.id
+            ? {
+                ...f,
+                status: 'error' as const,
+                error: err instanceof Error ? err.message : 'Upload failed',
+              }
+            : f
+        )
+      );
     }
+  };
+
+  const uploadFilesInBatches = async (filesToUpload: FileUploadProgress[], batchSize: number = 3) => {
+    const batches: FileUploadProgress[][] = [];
+
+    for (let i = 0; i < filesToUpload.length; i += batchSize) {
+      batches.push(filesToUpload.slice(i, i + batchSize));
+    }
+
+    for (const batch of batches) {
+      await Promise.all(batch.map(file => uploadSingleFile(file)));
+    }
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+
+    if (files.length === 0) {
+      setError('Пожалуйста, выберите хотя бы один файл');
+      return;
+    }
+
+    setIsUploading(true);
+    setError(null);
+
+    // Upload only files that are pending or have errors
+    const filesToUpload = files.filter(f => f.status === 'pending' || f.status === 'error');
+
+    if (filesToUpload.length === 0) {
+      setError('Нет файлов для загрузки');
+      setIsUploading(false);
+      return;
+    }
+
+    // Reset error status back to pending for retry
+    setFiles((prev) =>
+      prev.map((f) =>
+        f.status === 'error' ? { ...f, status: 'pending' as const, error: undefined, progress: 0 } : f
+      )
+    );
+
+    await uploadFilesInBatches(filesToUpload, 3);
 
     setIsUploading(false);
 
-    const allSuccess = files.every((f) => {
-      const current = files.find((file) => file.id === f.id);
-      return current?.status === 'success';
-    });
+    // Remove successfully uploaded files and check if all are done
+    setFiles((currentFiles) => {
+      const successfulFiles = currentFiles.filter((f) => f.status === 'success');
+      const remainingFiles = currentFiles.filter((f) => f.status !== 'success');
 
-    if (allSuccess) {
-      setTimeout(() => {
-        onSuccess();
-        onClose();
-      }, 500);
-    }
+      // If we have successful files, show a brief success message
+      if (successfulFiles.length > 0 && remainingFiles.length === 0) {
+        // All files uploaded successfully - close modal and refresh
+        setTimeout(() => {
+          onSuccess();
+          onClose();
+        }, 500);
+        return currentFiles;
+      } else if (successfulFiles.length > 0 && remainingFiles.length > 0) {
+        // Some files failed - remove successful ones and keep failed ones
+        return remainingFiles;
+      }
+
+      // No successful files or all failed - keep as is
+      return currentFiles;
+    });
   };
 
   const handleClose = () => {
@@ -267,7 +308,7 @@ export function FileUploadModal({
               <Upload className="w-6 h-6" style={{ color: 'var(--accent)' }} />
             </div>
             <h2 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>
-              Upload Files
+              Загрузить файлы
             </h2>
           </div>
 
@@ -334,13 +375,13 @@ export function FileUploadModal({
 
               <div>
                 <p className="text-lg font-medium mb-2" style={{ color: 'var(--text-primary)' }}>
-                  Drop files here or click to browse
+                  Перетащите файлы сюда или нажмите для выбора
                 </p>
                 <p className="text-sm" style={{ color: 'var(--text-tertiary)' }}>
-                  Supported: Videos, Images, Documents (PDF, DOC, TXT)
+                  Поддерживаются: Видео, Изображения, Документы (PDF, DOC, TXT)
                 </p>
                 <p className="text-xs mt-1" style={{ color: 'var(--text-tertiary)' }}>
-                  Maximum file size: 5GB
+                  Максимальный размер файла: 5 ГБ
                 </p>
               </div>
 
@@ -362,16 +403,35 @@ export function FileUploadModal({
                   e.currentTarget.style.backgroundColor = 'var(--accent)';
                 }}
               >
-                Select Files
+                Выбрать файлы
               </button>
             </div>
           </div>
 
           {files.length > 0 && (
             <div className="space-y-3 max-h-64 overflow-y-auto">
-              <h3 className="text-sm font-semibold" style={{ color: 'var(--text-secondary)' }}>
-                Files ({files.length})
-              </h3>
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-semibold" style={{ color: 'var(--text-secondary)' }}>
+                  Файлы ({files.length})
+                </h3>
+                <div className="flex items-center gap-2 text-xs">
+                  {files.filter(f => f.status === 'success').length > 0 && (
+                    <span className="text-green-600 font-medium">
+                      {files.filter(f => f.status === 'success').length} загружено
+                    </span>
+                  )}
+                  {files.filter(f => f.status === 'error').length > 0 && (
+                    <span className="text-red-600 font-medium">
+                      {files.filter(f => f.status === 'error').length} ошибок
+                    </span>
+                  )}
+                  {files.filter(f => f.status === 'pending').length > 0 && (
+                    <span style={{ color: 'var(--text-tertiary)' }}>
+                      {files.filter(f => f.status === 'pending').length} ожидает
+                    </span>
+                  )}
+                </div>
+              </div>
 
               {files.map((file) => (
                 <div
@@ -408,7 +468,19 @@ export function FileUploadModal({
                         <CheckCircle className="w-5 h-5 text-green-600" />
                       )}
                       {file.status === 'error' && (
-                        <AlertCircle className="w-5 h-5 text-red-600" />
+                        <>
+                          <AlertCircle className="w-5 h-5 text-red-600" />
+                          <button
+                            type="button"
+                            onClick={() => removeFile(file.id)}
+                            disabled={isUploading}
+                            className="p-1 rounded transition-colors disabled:opacity-50 hover:bg-red-100"
+                            style={{ color: 'var(--text-tertiary)' }}
+                            title="Удалить файл"
+                          >
+                            <X className="w-4 h-4" />
+                          </button>
+                        </>
                       )}
                       {file.status === 'pending' && (
                         <button
@@ -417,7 +489,7 @@ export function FileUploadModal({
                           disabled={isUploading}
                           className="p-1 rounded transition-colors disabled:opacity-50"
                           style={{ color: 'var(--text-tertiary)' }}
-                          title="Remove file"
+                          title="Удалить файл"
                         >
                           <X className="w-4 h-4" />
                         </button>
@@ -429,7 +501,7 @@ export function FileUploadModal({
                     <div className="space-y-1">
                       <div className="flex items-center justify-between text-xs">
                         <span style={{ color: 'var(--text-secondary)' }}>
-                          {file.status === 'success' ? 'Completed' : 'Uploading...'}
+                          {file.status === 'success' ? 'Завершено' : 'Загрузка...'}
                         </span>
                         <span
                           className="font-semibold"
@@ -480,7 +552,7 @@ export function FileUploadModal({
                 e.currentTarget.style.backgroundColor = 'var(--bg-tertiary)';
               }}
             >
-              Cancel
+              Отмена
             </button>
 
             <button
@@ -499,7 +571,10 @@ export function FileUploadModal({
                 e.currentTarget.style.backgroundColor = 'var(--accent)';
               }}
             >
-              {isUploading ? 'Uploading...' : 'Upload'}
+              {isUploading ? 'Загрузка...' : (() => {
+                const pendingCount = files.filter(f => f.status === 'pending' || f.status === 'error').length;
+                return pendingCount > 0 ? `Загрузить (${pendingCount})` : 'Загрузить';
+              })()}
             </button>
           </div>
         </form>

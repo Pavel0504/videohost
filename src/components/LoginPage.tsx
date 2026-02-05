@@ -34,19 +34,19 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
     } = {};
 
     if (!email.trim()) {
-      errors.email = 'Email is required';
+      errors.email = 'Email обязателен';
     } else if (!validateEmail(email)) {
-      errors.email = 'Please enter a valid email';
+      errors.email = 'Введите корректный email';
     }
 
     if (!password) {
-      errors.password = 'Password is required';
+      errors.password = 'Пароль обязателен';
     } else if (password.length < 6) {
-      errors.password = 'Password must be at least 6 characters';
+      errors.password = 'Пароль должен содержать минимум 6 символов';
     }
 
     if (isSignUp && password !== confirmPassword) {
-      errors.confirmPassword = 'Passwords do not match';
+      errors.confirmPassword = 'Пароли не совпадают';
     }
 
     setFieldErrors(errors);
@@ -97,7 +97,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
           color: 'var(--text-primary)',
           boxShadow: `0 2px 8px var(--shadow)`
         }}
-        title={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+        title={theme === 'light' ? 'Переключить на тёмную тему' : 'Переключить на светлую тему'}
       >
         {theme === 'light' ? <Moon className="w-6 h-6" /> : <Sun className="w-6 h-6" />}
       </button>
@@ -109,12 +109,12 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
               <LogIn className="w-8 h-8" style={{ color: 'var(--accent)' }} />
             </div>
             <h1 className="text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>
-              {isSignUp ? 'Create Account' : 'Welcome Back'}
+              {isSignUp ? 'Создать аккаунт' : 'Добро пожаловать'}
             </h1>
             <p style={{ color: 'var(--text-secondary)' }}>
               {isSignUp
-                ? 'Sign up to start organizing your files'
-                : 'Sign in to access your files'}
+                ? 'Зарегистрируйтесь для управления файлами'
+                : 'Войдите для доступа к файлам'}
             </p>
           </div>
 
@@ -128,7 +128,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label htmlFor="email" className="block text-sm font-medium mb-2" style={{ color: 'var(--text-secondary)' }}>
-                Email
+                Электронная почта
               </label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5" style={{ color: 'var(--text-tertiary)' }} />
@@ -154,7 +154,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
                           color: 'var(--text-primary)'
                         }
                   }
-                  placeholder="Enter your email"
+                  placeholder="Введите ваш email"
                   disabled={isLoading}
                 />
               </div>
@@ -165,7 +165,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
 
             <div>
               <label htmlFor="password" className="block text-sm font-medium mb-2" style={{ color: 'var(--text-secondary)' }}>
-                Password
+                Пароль
               </label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5" style={{ color: 'var(--text-tertiary)' }} />
@@ -191,7 +191,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
                           color: 'var(--text-primary)'
                         }
                   }
-                  placeholder="Enter your password"
+                  placeholder="Введите ваш пароль"
                   disabled={isLoading}
                 />
               </div>
@@ -207,7 +207,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
                   className="block text-sm font-medium mb-2"
                   style={{ color: 'var(--text-secondary)' }}
                 >
-                  Confirm Password
+                  Подтвердите пароль
                 </label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5" style={{ color: 'var(--text-tertiary)' }} />
@@ -233,7 +233,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
                             color: 'var(--text-primary)'
                           }
                     }
-                    placeholder="Confirm your password"
+                    placeholder="Подтвердите ваш пароль"
                     disabled={isLoading}
                   />
                 </div>
@@ -262,12 +262,12 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
               {isLoading ? (
                 <>
                   <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>{isSignUp ? 'Creating Account...' : 'Signing In...'}</span>
+                  <span>{isSignUp ? 'Создание аккаунта...' : 'Выполняется вход...'}</span>
                 </>
               ) : (
                 <>
                   <LogIn className="w-5 h-5" />
-                  <span>{isSignUp ? 'Sign Up' : 'Sign In'}</span>
+                  <span>{isSignUp ? 'Зарегистрироваться' : 'Войти'}</span>
                 </>
               )}
             </button>
@@ -279,7 +279,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
             </div>
             <div className="relative flex justify-center text-sm">
               <span className="px-2" style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-tertiary)' }}>
-                {isSignUp ? 'Already have an account?' : "Don't have an account?"}
+                {isSignUp ? 'Уже есть аккаунт?' : 'Нет аккаунта?'}
               </span>
             </div>
           </div>
@@ -299,12 +299,12 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
               e.currentTarget.style.color = 'var(--accent)';
             }}
           >
-            {isSignUp ? 'Sign in instead' : 'Create a new account'}
+            {isSignUp ? 'Войти' : 'Создать новый аккаунт'}
           </button>
         </div>
 
         <p className="text-center text-sm mt-6" style={{ color: 'var(--text-tertiary)' }}>
-          By continuing, you agree to our Terms of Service and Privacy Policy
+          Продолжая, вы соглашаетесь с Условиями использования и Политикой конфиденциальности
         </p>
       </div>
     </div>

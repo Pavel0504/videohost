@@ -148,7 +148,9 @@ export async function deleteItems(
 
 export async function renameFolder(
   folderId: string,
-  newName: string
+  newName: string,
+  label?: string | null,
+  labelColor?: string | null
 ): Promise<{ error: { message: string } | null }> {
   try {
     const {
@@ -169,9 +171,20 @@ export async function renameFolder(
       };
     }
 
+    const updateData: {
+      name: string;
+      label?: string | null;
+      label_color?: string | null;
+    } = { name: trimmedName };
+
+    if (label !== undefined) {
+      updateData.label = label;
+      updateData.label_color = labelColor;
+    }
+
     const { error } = await supabase
       .from('folders')
-      .update({ name: trimmedName })
+      .update(updateData)
       .eq('id', folderId)
       .eq('user_id', user.id);
 
@@ -191,7 +204,9 @@ export async function renameFolder(
 
 export async function renameFile(
   fileId: string,
-  newName: string
+  newName: string,
+  label?: string | null,
+  labelColor?: string | null
 ): Promise<{ error: { message: string } | null }> {
   try {
     const {
@@ -212,9 +227,20 @@ export async function renameFile(
       };
     }
 
+    const updateData: {
+      name: string;
+      label?: string | null;
+      label_color?: string | null;
+    } = { name: trimmedName };
+
+    if (label !== undefined) {
+      updateData.label = label;
+      updateData.label_color = labelColor;
+    }
+
     const { error } = await supabase
       .from('files')
-      .update({ name: trimmedName })
+      .update(updateData)
       .eq('id', fileId)
       .eq('user_id', user.id);
 

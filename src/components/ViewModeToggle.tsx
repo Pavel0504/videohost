@@ -23,10 +23,10 @@ export function ViewModeToggle({ viewMode, onToggle }: ViewModeToggleProps) {
           backgroundColor: viewMode === 'grid' ? 'var(--accent)' : 'transparent',
           color: viewMode === 'grid' ? '#FFFFFF' : 'var(--text-primary)',
         }}
-        title="Grid view"
+        title="Вид сеткой"
       >
         <LayoutGrid className="w-4 h-4" />
-        <span className="text-sm font-medium hidden sm:inline">Grid</span>
+        <span className="text-sm font-medium hidden sm:inline">Сетка</span>
       </button>
 
       <button
@@ -38,10 +38,10 @@ export function ViewModeToggle({ viewMode, onToggle }: ViewModeToggleProps) {
           backgroundColor: viewMode === 'list' ? 'var(--accent)' : 'transparent',
           color: viewMode === 'list' ? '#FFFFFF' : 'var(--text-primary)',
         }}
-        title="List view"
+        title="Вид списком"
       >
         <List className="w-4 h-4" />
-        <span className="text-sm font-medium hidden sm:inline">List</span>
+        <span className="text-sm font-medium hidden sm:inline">Список</span>
       </button>
     </div>
   );

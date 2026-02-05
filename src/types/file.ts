@@ -7,8 +7,11 @@ export interface File {
   name: string;
   type: FileType;
   file_path: string;
+  preview_path: string | null;
   size: number;
   mime_type: string;
+  label?: string | null;
+  label_color?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -17,6 +20,7 @@ export interface CreateFileData {
   name: string;
   type: FileType;
   file_path: string;
+  preview_path?: string | null;
   size: number;
   mime_type: string;
   folder_id?: string | null;

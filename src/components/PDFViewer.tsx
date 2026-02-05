@@ -29,7 +29,7 @@ export function PDFViewer({ pdfUrl, pdfTitle, onClose }: PDFViewerProps) {
   };
 
   const handleError = () => {
-    setError('Failed to load PDF. Please try again later.');
+    setError('Не удалось загрузить PDF. Попробуйте еще раз.');
     setIsLoading(false);
   };
 
@@ -86,7 +86,7 @@ export function PDFViewer({ pdfUrl, pdfTitle, onClose }: PDFViewerProps) {
               backgroundColor: 'var(--bg-tertiary)',
               color: 'var(--text-primary)',
             }}
-            title="Zoom out"
+            title="Уменьшить"
           >
             <ZoomOut className="w-5 h-5" />
           </button>
@@ -109,7 +109,7 @@ export function PDFViewer({ pdfUrl, pdfTitle, onClose }: PDFViewerProps) {
               backgroundColor: 'var(--bg-tertiary)',
               color: 'var(--text-primary)',
             }}
-            title="Zoom in"
+            title="Увеличить"
           >
             <ZoomIn className="w-5 h-5" />
           </button>
@@ -121,7 +121,7 @@ export function PDFViewer({ pdfUrl, pdfTitle, onClose }: PDFViewerProps) {
               backgroundColor: 'var(--bg-tertiary)',
               color: 'var(--text-primary)',
             }}
-            title="Reset zoom"
+            title="Сбросить масштаб"
           >
             <RotateCcw className="w-5 h-5" />
           </button>
@@ -138,7 +138,7 @@ export function PDFViewer({ pdfUrl, pdfTitle, onClose }: PDFViewerProps) {
               backgroundColor: 'var(--bg-tertiary)',
               color: 'var(--text-primary)',
             }}
-            title="Download PDF"
+            title="Скачать PDF"
           >
             <Download className="w-5 h-5" />
           </button>
@@ -150,7 +150,7 @@ export function PDFViewer({ pdfUrl, pdfTitle, onClose }: PDFViewerProps) {
               backgroundColor: 'var(--bg-tertiary)',
               color: 'var(--text-primary)',
             }}
-            title="Close (Esc)"
+            title="Закрыть (Esc)"
           >
             <X className="w-5 h-5" />
           </button>
@@ -165,7 +165,7 @@ export function PDFViewer({ pdfUrl, pdfTitle, onClose }: PDFViewerProps) {
                 className="w-12 h-12 border-4 border-t-transparent rounded-full animate-spin mx-auto"
                 style={{ borderColor: 'var(--accent)', borderTopColor: 'transparent' }}
               />
-              <p className="text-white text-lg">Loading PDF...</p>
+              <p className="text-white text-lg">Загрузка PDF...</p>
             </div>
           </div>
         )}
@@ -188,7 +188,7 @@ export function PDFViewer({ pdfUrl, pdfTitle, onClose }: PDFViewerProps) {
                 className="px-6 py-3 rounded-lg font-medium text-white transition-all hover:scale-105 active:scale-95"
                 style={{ backgroundColor: 'var(--accent)' }}
               >
-                Close
+                Закрыть
               </button>
             </div>
           </div>
@@ -218,10 +218,10 @@ export function PDFViewer({ pdfUrl, pdfTitle, onClose }: PDFViewerProps) {
         }}
       >
         <p className="hidden sm:block">
-          Use the browser's built-in controls to navigate pages. Press Esc to close.
+          Используйте встроенные элементы управления браузера для навигации по страницам. Нажмите Esc для закрытия.
         </p>
         <p className="sm:hidden">
-          Use built-in controls to navigate. Tap X to close.
+          Используйте встроенные элементы управления для навигации. Нажмите X для закрытия.
         </p>
       </div>
 

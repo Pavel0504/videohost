@@ -53,7 +53,7 @@ export function FilterSortBar({ sortState, onSortChange }: FilterSortBarProps) {
         className="text-sm font-medium hidden sm:block"
         style={{ color: 'var(--text-secondary)' }}
       >
-        Sort by:
+        Сортировка:
       </span>
 
       <button
@@ -80,13 +80,13 @@ export function FilterSortBar({ sortState, onSortChange }: FilterSortBarProps) {
         title={
           isActive('date')
             ? sortState.order === 'asc'
-              ? 'Sorted by date (oldest first)'
-              : 'Sorted by date (newest first)'
-            : 'Sort by date'
+              ? 'Отсортировано по дате (сначала старые)'
+              : 'Отсортировано по дате (сначала новые)'
+            : 'Сортировать по дате'
         }
       >
         <Calendar className="w-4 h-4" />
-        <span className="text-sm font-medium">Date</span>
+        <span className="text-sm font-medium">Дата</span>
         {isActive('date') && (
           <span className="text-xs opacity-80">
             {sortState.order === 'asc' ? '↑' : '↓'}
@@ -118,13 +118,13 @@ export function FilterSortBar({ sortState, onSortChange }: FilterSortBarProps) {
         title={
           isActive('name')
             ? sortState.order === 'asc'
-              ? 'Sorted by name (A-Z)'
-              : 'Sorted by name (Z-A)'
-            : 'Sort by name'
+              ? 'Отсортировано по имени (А-Я)'
+              : 'Отсортировано по имени (Я-А)'
+            : 'Сортировать по имени'
         }
       >
         {getSortIcon('name')}
-        <span className="text-sm font-medium">Name</span>
+        <span className="text-sm font-medium">Имя</span>
         {isActive('name') && (
           <span className="text-xs opacity-80">
             {sortState.order === 'asc' ? '↑' : '↓'}
@@ -142,11 +142,11 @@ export function FilterSortBar({ sortState, onSortChange }: FilterSortBarProps) {
         >
           {sortState.field === 'date'
             ? sortState.order === 'asc'
-              ? 'Oldest first'
-              : 'Newest first'
+              ? 'Сначала старые'
+              : 'Сначала новые'
             : sortState.order === 'asc'
-            ? 'A-Z'
-            : 'Z-A'}
+            ? 'А-Я'
+            : 'Я-А'}
         </div>
       )}
     </div>
